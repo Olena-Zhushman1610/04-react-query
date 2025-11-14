@@ -16,33 +16,37 @@ function App() {
   const [query, setQuery] = useState<string>(""); // поточний пошуковий запит
   const [page, setPage] = useState<number>(1); // поточна сторінка
   const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
-
+  // Використовуємо TanStack Query для фетчингу (отримання даних з бекенда,
+  // тобто завантаження колекції фільмів через HTTP-запит)
   const { data, isError, isSuccess, isLoading } = useQuery({
     queryKey: ["movies", query, page],
     queryFn: () => fetchMovies({ query, page }),
     enabled: !!query,
     placeholderData: (prev) => prev,
-    staleTime: 1000 * 60,
+    staleTime: 1000 * 60, // кеш 1 хвилину
   });
-
+  // Відображення повідомлення про помилку
   useEffect(() => {
     if (isError) {
       toast.error("Something went wrong while fetching movies.");
     }
   }, [isError]);
+
   const movies = data?.results || [];
   const totalPages = data?.total_pages || 1;
-
+  // Обробка нового пошукового запиту
   const handleSearch = (newQuery: string) => {
     setQuery(newQuery);
     setPage(1); // скидаємо на першу сторінку при новому запиті
     setSelectedMovie(null);
   };
 
+  // Обрання фільму
   const handleSelectMovie = (movie: Movie) => {
     setSelectedMovie(movie);
   };
 
+  // Закриття модалки
   const handleCloseModal = () => {
     setSelectedMovie(null);
   };
@@ -67,12 +71,12 @@ function App() {
         />
       )}
 
-      {!isError && movies.length > 0 && (
+      {movies.length > 0 && ( // рендерить сітку фільмів
         <>
           <MovieGrid movies={movies} onSelect={handleSelectMovie} />
         </>
       )}
-      {selectedMovie && (
+      {selectedMovie && ( // умова рендерингу модалки
         <MovieModal movie={selectedMovie} onClose={handleCloseModal} />
       )}
     </div>
