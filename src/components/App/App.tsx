@@ -1,6 +1,6 @@
 import styles from "./App.module.css";
 import { Toaster, toast } from "react-hot-toast";
-import ErrorMessage from "../ErrorMessage/ErorMessage";
+import ErrorMessage from "../ErrorMessage/ErrorMessage";
 import SearchBar from "../SearchBar/SearchBar";
 import ReactPaginate from "react-paginate";
 import { useState, useEffect } from "react";
@@ -25,6 +25,9 @@ function App() {
     placeholderData: (prev) => prev,
     staleTime: 1000 * 60, // кеш 1 хвилину
   });
+
+  const movies = data?.results || [];
+  const totalPages = data?.total_pages || 1;
   // Відображення повідомлення про помилку
   useEffect(() => {
     if (isError) {
@@ -32,8 +35,14 @@ function App() {
     }
   }, [isError]);
 
-  const movies = data?.results || [];
-  const totalPages = data?.total_pages || 1;
+  // повідомлення користувачу, якщо запит успішний,
+  // але фільмів немає
+  useEffect(() => {
+    if (isSuccess && movies.length === 0 && query) {
+      toast.error("No movies found for your request.");
+    }
+  }, [isSuccess, movies, query]);
+
   // Обробка нового пошукового запиту
   const handleSearch = (newQuery: string) => {
     setQuery(newQuery);
