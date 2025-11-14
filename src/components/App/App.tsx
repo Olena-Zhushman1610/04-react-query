@@ -41,7 +41,7 @@ function App() {
     if (isSuccess && movies.length === 0 && query) {
       toast.error("No movies found for your request.");
     }
-  }, [isSuccess, movies, query]);
+  }, [isSuccess, query]);
 
   // Обробка нового пошукового запиту
   const handleSearch = (newQuery: string) => {
